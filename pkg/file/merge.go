@@ -18,6 +18,8 @@ func Merge(grids []*gim.Grid, x int, y int) (string, error) {
 	}
 	defer file.Close()
 	if err := png.Encode(file, rgba); err != nil {
+		file.Close()
+		DeleteFile(filename)
 		return "", err
 	}
 	return filename, nil

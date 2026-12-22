@@ -1,6 +1,48 @@
 package service
 
-import "testing"
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestPrintHandlerRejectsBadRequests(t *testing.T) {
+	tests := []struct {
+		name, method, body string
+		want               int
+	}{
+		{"malformed JSON", http.MethodPost, "{", http.StatusBadRequest},
+		{"radius over the cap", http.MethodPost, `{"radius":6,"mapTypeId":"hybrid"}`, http.StatusBadRequest},
+		{"GET", http.MethodGet, "", http.StatusMethodNotAllowed},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			PrintHandler("test-key")(rec, httptest.NewRequest(tt.method, "/print", strings.NewReader(tt.body)))
+			if rec.Code != tt.want {
+				t.Fatalf("got %d, want %d", rec.Code, tt.want)
+			}
+		})
+	}
+}
+
+func TestPrintHandlerBusy(t *testing.T) {
+	for i := 0; i < maxConcurrentCaptures; i++ {
+		captureSlots <- struct{}{}
+	}
+	defer func() {
+		for i := 0; i < maxConcurrentCaptures; i++ {
+			<-captureSlots
+		}
+	}()
+	rec := httptest.NewRecorder()
+	body := strings.NewReader(`{"zoom":1,"radius":1,"mapTypeId":"hybrid"}`)
+	PrintHandler("test-key")(rec, httptest.NewRequest(http.MethodPost, "/print", body))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("got %d, want 503", rec.Code)
+	}
+}
 
 func TestEffectiveRowRadius(t *testing.T) {
 	tests := []struct {

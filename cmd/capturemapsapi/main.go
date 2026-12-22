@@ -13,6 +13,7 @@ func main() {
 	viper.AddConfigPath("configs")
 	viper.SetConfigName("config")
 	viper.BindEnv("google-maps.api_key", "GOOGLE_MAPS_API_KEY")
+	viper.BindEnv("server.trusted_proxies", "TRUSTED_PROXIES")
 	viper.AutomaticEnv()
 	err := viper.ReadInConfig()
 	if err != nil {
@@ -23,8 +24,12 @@ func main() {
 	if len(apiKey) == 0 {
 		log.Fatalln("Google Maps API Key not set")
 	}
+	trustedProxies, err := service.ParseTrustedProxies(viper.GetString("server.trusted_proxies"))
+	if err != nil {
+		log.Fatalf("Invalid server.trusted_proxies: %v", err)
+	}
 	http.HandleFunc("/", Home)
-	http.HandleFunc("/print", service.RateLimit(service.PrintHandler(apiKey)))
+	http.HandleFunc("/print", service.RateLimit(trustedProxies, service.PrintHandler(apiKey)))
 
 	server := &http.Server{
 		Addr:         ":" + viper.GetString("server.port"),

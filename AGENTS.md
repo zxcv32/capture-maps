@@ -86,9 +86,10 @@ the README, and the UI together.
 
 ## Known gotchas
 
-- Go versions are inconsistent: `go.mod` says 1.19, CI (`.github/workflows/go.yml`) uses 1.18,
-  and the `Dockerfile` builds with 1.22. `print.go` defines its own `min` helper, so the code
-  still builds on all three.
+- The Go version is set in `go.mod`, the workflows in `.github/workflows/` and the `Dockerfile`.
+  Change them together.
+- Behind a reverse proxy, `TRUSTED_PROXIES` must cover the proxy's address. Otherwise all clients
+  share one rate limit.
 - The `radius` range in `api/request-schema.json` ([1,15]) is out of date; the code caps it at 5.
 - The limiter map in `ratelimit.go` never evicts entries (see the comment there).
 

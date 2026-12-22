@@ -20,6 +20,7 @@ bin/*
 
 # Project
 configs/config.toml
+deploy/.env
 
 # Local, owner-specific agent context (never commit)
 AGENTS.local.md
