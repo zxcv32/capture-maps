@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/ioutil"
 	"math/rand"
 	"net/http"
+	"os"
 
 	gim "github.com/ozankasikci/go-image-merge"
 	log "github.com/sirupsen/logrus"
@@ -22,6 +22,13 @@ const maxRadius = 5
 // maxRequestBodyBytes caps the incoming JSON body; the real payload is a
 // handful of numbers and a short string, so this is generous headroom.
 const maxRequestBodyBytes = 4 << 10 // 4KiB
+
+// maxConcurrentCaptures bounds how many captures run at once. Merging a
+// maximum-size capture needs roughly 200 MB of memory, so unbounded parallel
+// captures could exhaust a small host.
+const maxConcurrentCaptures = 1
+
+var captureSlots = make(chan struct{}, maxConcurrentCaptures)
 
 // printRequest struct to accept print request
 type printRequest struct {
@@ -47,6 +54,11 @@ func PrintHandler(apiKey string) http.HandlerFunc {
 		if request.Method == "OPTIONS" {
 			return
 		}
+		if request.Method != http.MethodPost {
+			writer.Header().Set("Allow", "POST, OPTIONS")
+			http.Error(writer, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
 		var requestId = rand.Int()
 		log.Printf("Print request received: %d", requestId)
 		body := http.MaxBytesReader(writer, request.Body, maxRequestBodyBytes)
@@ -55,7 +67,7 @@ func PrintHandler(apiKey string) http.HandlerFunc {
 		err := decoder.Decode(&task)
 		if err != nil {
 			log.Errorln(err)
-			writer.WriteHeader(500)
+			http.Error(writer, "invalid JSON request body", http.StatusBadRequest)
 			log.Printf("Print request not complete: %d", requestId)
 			return
 		}
@@ -66,6 +78,14 @@ func PrintHandler(apiKey string) http.HandlerFunc {
 			http.Error(writer, validationError.Error(), 400)
 			return
 		}
+		select {
+		case captureSlots <- struct{}{}:
+			defer func() { <-captureSlots }()
+		default:
+			writer.Header().Set("Retry-After", "30")
+			http.Error(writer, "server busy, try again shortly", http.StatusServiceUnavailable)
+			return
+		}
 		filename, err := captureTiles(lat, lng, zoom, radius, mapTypeId, apiKey)
 		if err != nil {
 			log.Errorln(err)
@@ -73,7 +93,8 @@ func PrintHandler(apiKey string) http.HandlerFunc {
 			log.Printf("Print request not complete: %d", requestId)
 			return
 		}
-		fileBytes, err := ioutil.ReadFile(filename)
+		defer file.DeleteFile(filename)
+		fileBytes, err := os.ReadFile(filename)
 		if err != nil {
 			log.Errorln(err)
 			http.Error(writer, "internal error", 500)
@@ -81,12 +102,11 @@ func PrintHandler(apiKey string) http.HandlerFunc {
 			return
 		}
 		writer.WriteHeader(http.StatusOK)
-		_, error := writer.Write(fileBytes)
-		if error != nil {
-			http.Error(writer, error.Error(), 500)
+		if _, err := writer.Write(fileBytes); err != nil {
+			log.Errorln(err)
+			log.Printf("Print request not complete: %d", requestId)
 			return
 		}
-		file.DeleteFile(filename)
 		log.Printf("Print request complete: %d", requestId)
 	}
 }
@@ -96,7 +116,7 @@ func validateRequest(lat float64, lng float64, zoom int, radius int, mapTypeId s
 		return errors.New("invalid latitude. Possible set: [-90,90]")
 	}
 	if lng < -180 || lng > 180 {
-		return errors.New("invalid longitude. Possible set: [-180,80]")
+		return errors.New("invalid longitude. Possible set: [-180,180]")
 	}
 	if zoom < 0 || zoom > 21 {
 		return errors.New("invalid zoom. Possible set: [0,21]")

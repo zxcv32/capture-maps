@@ -27,12 +27,15 @@ cd deploy
 docker compose up --build -d
 ```
 
-### Docker Dev
-Set `GOOGLE_MAPS_API_KEY` in deploy/docker-compose.prod.yml
+### Docker Prod
+Set the image tag and `GOOGLE_MAPS_API_KEY` in `deploy/.env`
 ```bash
 cd deploy
+cp .env.template .env && chmod 600 .env
 docker compose -f docker-compose.prod.yml up -d
 ```
+The API listens on `127.0.0.1:9002` only. Every capture is billed to your key, so put a TLS
+reverse proxy with authentication in front, and have it append to `X-Forwarded-For`.
 
 ## Sample request
 
@@ -62,6 +65,8 @@ Transfer-Encoding: chunked
 
 - `radius` is capped at `5` (worst case `(2*5-1)^2 = 81` tiles per request) to bound outbound Google Maps API calls per request.
 - Each client IP is rate limited (a small burst, then throttled) to prevent a single caller from running up the Google Maps API bill.
+  Behind a reverse proxy, set `TRUSTED_PROXIES` to its CIDR, or all clients share one limit.
+- Only one capture runs at a time; further requests get a `503` with `Retry-After`.
 
 > What about the watermark?
 > According to [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms),

@@ -1,9 +1,16 @@
-version: "3"
+# Settings come from deploy/.env (gitignored), see .env.template.
+# Listens on loopback only: put a TLS reverse proxy with authentication in front.
 services:
   capture-maps-api:
-    image: ghcr.io/zxcv32/capture-maps-api:main
+    image: ghcr.io/zxcv32/capture-maps:${CAPTURE_MAPS_TAG:?set a pinned image tag}
     restart: unless-stopped
     ports:
-      - 9002:8090
-    environment: 
-      GOOGLE_MAPS_API_KEY: "<GOOGLE_MAPS_API_KEY>"
+      - 127.0.0.1:9002:8090
+    environment:
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:?set the server API key}
+      # Requests from the host's proxy arrive from the Docker bridge gateway.
+      TRUSTED_PROXIES: 172.16.0.0/12
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 200

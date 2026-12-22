@@ -1,0 +1,50 @@
+name: Security
+
+# The weekly run catches vulnerabilities published after the code was merged.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: "1.27"
+        check-latest: true
+    - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+    # Production dependencies only: react-scripts is build-time and has
+    # advisories without a non-breaking fix.
+    - run: npm audit --omit=dev
+      working-directory: ui
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - run: docker build --pull -t capture-maps:scan .
+    - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      with:
+        image: capture-maps:scan
+        output-format: table
+        severity-cutoff: high
+        only-fixed: true
+        fail-build: true
