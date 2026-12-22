@@ -9,6 +9,8 @@ COPY pkg/ pkg
 RUN CGO_ENABLED=0 GOOS=linux go build -installsuffix cgo -tags=nomsgpack -a -o bin/capturemapsapi cmd/capturemapsapi/main.go
 
 FROM alpine:3.25
+# Base image tags lag behind package fixes, so install the latest ones at build time.
+RUN apk upgrade --no-cache
 LABEL NAME="capture-maps-api"
 RUN adduser -D -u 10001 app
 WORKDIR /app
