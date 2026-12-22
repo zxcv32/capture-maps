@@ -1,0 +1,8 @@
+[Unit]
+Description=Update Capture Maps to the newest signed image
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/capture-maps/update.sh

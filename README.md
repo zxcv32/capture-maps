@@ -34,8 +34,16 @@ cd deploy
 cp .env.template .env && chmod 600 .env
 docker compose -f docker-compose.prod.yml up -d
 ```
+Set `GOOGLE_MAPS_BROWSER_KEY` as well to serve the UI from the same container. Use a separate key
+for it, restricted by HTTP referrer, because browsers receive it.
+
 The API listens on `127.0.0.1:9002` only. Every capture is billed to your key, so put a TLS
 reverse proxy with authentication in front, and have it append to `X-Forwarded-For`.
+
+### Automatic updates
+`deploy/auto-update/` keeps a Linux host with Docker, systemd and `cosign` on the latest image.
+Every night it verifies the image signature, installs the new version, and returns to the previous
+one if the new one isn't healthy. Settings are read from `/opt/capture-maps/.env`.
 
 ## Sample request
 

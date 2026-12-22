@@ -28,7 +28,7 @@ It is a monorepo:
 | `test/earth_test/` | Tests for the tile math |
 | `api/request-schema.json` | JSON Schema for the `/print` request body |
 | `configs/config.toml.template` | Config template; copy to `configs/config.toml` (gitignored) |
-| `deploy/` | Docker Compose files for dev and prod |
+| `deploy/` | Docker Compose files for dev and prod; `auto-update/` has the nightly host updater |
 | `ui/src/App.js` | Form and the call to `${REACT_APP_API_HOST}/print` |
 | `ui/src/component/Map.js` | Google Map picker (center, zoom, map type) |
 

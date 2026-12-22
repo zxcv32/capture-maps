@@ -2,9 +2,10 @@ name: Docker
 
 on:
   workflow_dispatch:
-  # Weekly rebuild, so published images pick up base image security fixes.
+  # Nightly rebuild, for base image security fixes and for auto-merged updates:
+  # merges made with GITHUB_TOKEN don't trigger the push event below.
   schedule:
-    - cron: "47 5 * * 1"
+    - cron: "17 20 * * *"
   push:
     branches: [ "main" ]
     # Publish semver tags as releases.
@@ -20,7 +21,7 @@ env:
 
 
 jobs:
-  build:
+  docker-build:
 
     runs-on: ubuntu-latest
     permissions:

@@ -1,13 +1,17 @@
 version: 2
+# The cooldown skips releases younger than a week, because minor and patch updates
+# merge automatically. Security updates ignore it.
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       go: { patterns: ["*"] }
   - package-ecosystem: npm
     directory: /ui
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       npm-minor-patch:
         patterns: ["*"]
@@ -15,8 +19,10 @@ updates:
   - package-ecosystem: docker
     directories: [/, /ui]
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       actions: { patterns: ["*"] }

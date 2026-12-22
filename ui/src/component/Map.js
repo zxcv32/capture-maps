@@ -1,5 +1,6 @@
 import {GoogleMap, useLoadScript} from "@react-google-maps/api";
 import React from "react";
+import {googleMapsApiKey} from "../config";
 
 const center = {lat: 30.316963, lng: 78.032560}
 const containerStyle = {
@@ -23,7 +24,7 @@ export function MapAp({
   setFormZoom
 }) {
   const {isLoaded} = useLoadScript({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY,
+    googleMapsApiKey,
   })
   if (!isLoaded) {
     return <div>Loading...</div>
