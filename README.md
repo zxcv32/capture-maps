@@ -87,6 +87,9 @@ Transfer-Encoding: chunked
   Behind a reverse proxy, set `TRUSTED_PROXIES` to its CIDR, or all clients share one limit.
 - Only one capture runs at a time; further requests get a `503` with `Retry-After`.
 
+- Google doesn't offer `satellite` and `hybrid` to accounts billed in the EEA
+  ([details](https://developers.google.com/maps/comms/eea/maps-static)). Those requests get a `400`.
+
 > What about the watermark?
 > According to [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms),
 > the branding, logos, and copyright and trademark notices can not be removed. :'(

@@ -6,8 +6,14 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 )
+
+// ErrMapTypeUnavailable means Google doesn't offer the requested map type to this
+// account. Satellite and hybrid are unavailable to accounts billed in the EEA:
+// https://developers.google.com/maps/comms/eea/maps-static
+var ErrMapTypeUnavailable = errors.New("map type is not available for this Google account's region")
 
 var httpClient = &http.Client{Timeout: 15 * time.Second}
 
@@ -26,6 +32,10 @@ func DownloadImage(URL string) (string, error) {
 	}
 	defer response.Body.Close()
 	if response.StatusCode != 200 {
+		body, _ := io.ReadAll(io.LimitReader(response.Body, 1024))
+		if strings.Contains(string(body), "not available for your account and region") {
+			return "", ErrMapTypeUnavailable
+		}
 		return "", errors.New("received non 200 response code from Google maps static API")
 	}
 	// Create an empty file

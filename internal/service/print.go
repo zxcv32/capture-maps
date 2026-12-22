@@ -87,6 +87,10 @@ func PrintHandler(apiKey string) http.HandlerFunc {
 			return
 		}
 		filename, err := captureTiles(lat, lng, zoom, radius, mapTypeId, apiKey)
+		if errors.Is(err, file.ErrMapTypeUnavailable) {
+			http.Error(writer, "Google doesn't offer this map type for this account's region. Use roadmap or terrain.", http.StatusBadRequest)
+			return
+		}
 		if err != nil {
 			log.Errorln(err)
 			http.Error(writer, "internal error", 500)
