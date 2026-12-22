@@ -1,6 +1,7 @@
 package file
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -19,6 +20,16 @@ func TestDownloadImage_ErrorDoesNotLeakURL(t *testing.T) {
 	}
 	if strings.Contains(err.Error(), "SECRET") {
 		t.Fatalf("error leaks the request URL: %v", err)
+	}
+}
+
+func TestDownloadImage_MapTypeUnavailable(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "Your request cannot be served because satellite and hybrid map types are not available for your account and region.", http.StatusForbidden)
+	}))
+	defer server.Close()
+	if _, err := DownloadImage(server.URL); !errors.Is(err, ErrMapTypeUnavailable) {
+		t.Fatalf("got %v, want ErrMapTypeUnavailable", err)
 	}
 }
 

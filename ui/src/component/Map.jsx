@@ -13,7 +13,7 @@ export let specs = {
   lng: center.lng,
   zoom: 13,
   radius: 3,
-  mapTypeId: "hybrid"
+  mapTypeId: "roadmap"
 };
 
 export function MapAp({
@@ -70,7 +70,7 @@ function Map({
 
   return (
       <GoogleMap zoom={specs.zoom} center={center}
-                 mapContainerStyle={containerStyle} mapTypeId="hybrid"
+                 mapContainerStyle={containerStyle} mapTypeId={specs.mapTypeId}
                  onLoad={handleOnLoad}
                  onCenterChanged={handleCenterChanged}
                  onZoomChanged={handleOnZoomChanged}

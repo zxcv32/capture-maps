@@ -117,9 +117,7 @@ function App() {
                   <a target="_blank"
                      href="https://github.com/zxcv32/capture-maps"
                      rel="noreferrer"><Badge
-                      bg="light" text="dark"><img alt="GitHub"
-                                                  src="https://github.githubassets.com/images/modules/logos_page/Octocat.png"
-                                                  height={"32px"}/> Capture Maps</Badge></a>
+                      bg="light" text="dark">Capture Maps on GitHub</Badge></a>
                 </div>
               </Col>
             </Row>
