@@ -1,6 +1,7 @@
 import './App.css';
 import React, {useState} from 'react'
 import {MapAp, specs} from "./component/Map"
+import {apiHost} from "./config"
 import Button from 'react-bootstrap/Button'
 import Alert from 'react-bootstrap/Alert'
 import Spinner from 'react-bootstrap/Spinner'
@@ -33,7 +34,7 @@ function App() {
     if (disable) {
       return;
     }
-    if (!process.env.REACT_APP_API_HOST) {
+    if (apiHost === undefined) {
       setDisplayError("App misconfigured: REACT_APP_API_HOST is not set.");
       setDisplayErrorShow(true);
       return;
@@ -59,7 +60,7 @@ function App() {
       body: JSON.stringify(data),
       signal: controller.signal,
     };
-    const url = process.env.REACT_APP_API_HOST + "/print"
+    const url = apiHost + "/print"
     await fetch(url, requestOptions)  // blocking action
     .then((response) => {
       if (!response.ok) {
@@ -114,21 +115,11 @@ function App() {
                 <div className={"align-items-baseline"}
                      style={{height: `500px`}}>
                   <a target="_blank"
-                     href="https://github.com/zxcV32/capture-maps-ui"
-                     rel="noreferrer"> <Badge
-                      bg="light" text="dark"><img alt="GitHub"
-                                                  src="https://github.githubassets.com/images/modules/logos_page/Octocat.png"
-                                                  height={"32px"}/> Capture Maps
-                    UI</Badge></a>
-                  <br/>
-                  <br/>
-                  <a target="_blank"
-                     href="https://github.com/zxcV32/capture-maps-api"
+                     href="https://github.com/zxcv32/capture-maps"
                      rel="noreferrer"><Badge
                       bg="light" text="dark"><img alt="GitHub"
                                                   src="https://github.githubassets.com/images/modules/logos_page/Octocat.png"
-                                                  height={"32px"}/> Capture Maps
-                    API</Badge></a>
+                                                  height={"32px"}/> Capture Maps</Badge></a>
                 </div>
               </Col>
             </Row>

@@ -1,1 +1,4 @@
 config.toml
+ui/.env*
+ui/node_modules
+ui/build

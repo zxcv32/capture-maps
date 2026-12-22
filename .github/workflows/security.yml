@@ -31,9 +31,7 @@ jobs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24
-    # Production dependencies only: react-scripts is build-time and has
-    # advisories without a non-breaking fix.
-    - run: npm audit --omit=dev
+    - run: npm audit
       working-directory: ui
 
   image:
@@ -41,6 +39,15 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - run: docker build --pull -t capture-maps:scan .
+    - name: Start the image and check it serves the UI
+      run: |
+        docker run -d --name app -p 127.0.0.1:8090:8090 --cap-drop ALL \
+          -e GOOGLE_MAPS_API_KEY=server-key -e GOOGLE_MAPS_BROWSER_KEY=browser-key capture-maps:scan
+        trap 'docker logs app' EXIT
+        curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8090/healthz
+        curl -fsS http://127.0.0.1:8090/ | grep -q '<div id="root">'
+        curl -fsS http://127.0.0.1:8090/config.js | grep -q browser-key
+        test "$(curl -s -o /dev/null -w '%{http_code}' -d '{' http://127.0.0.1:8090/print)" = 400
     - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
       with:
         image: capture-maps:scan

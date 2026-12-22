@@ -1,0 +1,10 @@
+[Unit]
+Description=Update Capture Maps every night
+
+[Timer]
+OnCalendar=*-*-* 22:30:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

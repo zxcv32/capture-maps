@@ -2,9 +2,10 @@ name: Docker
 
 on:
   workflow_dispatch:
-  # Weekly rebuild, so published images pick up base image security fixes.
+  # Nightly rebuild, for base image security fixes and for auto-merged updates:
+  # merges made with GITHUB_TOKEN don't trigger the push event below.
   schedule:
-    - cron: "47 5 * * 1"
+    - cron: "17 20 * * *"
   push:
     branches: [ "main" ]
     # Publish semver tags as releases.
@@ -20,7 +21,7 @@ env:
 
 
 jobs:
-  build:
+  docker-build:
 
     runs-on: ubuntu-latest
     permissions:
@@ -88,8 +89,7 @@ jobs:
       # https://github.com/sigstore/cosign
       - name: Sign the published Docker image
         if: ${{ github.event_name != 'pull_request' }}
-        env:
-          COSIGN_EXPERIMENTAL: "true"
         # This step uses the identity token to provision an ephemeral certificate
         # against the sigstore community Fulcio instance.
-        run: echo "${{ steps.meta.outputs.tags }}" | xargs -I {} cosign sign {}@${{ steps.build-and-push.outputs.digest }}
+        # --yes: without it cosign asks for confirmation and fails in CI.
+        run: cosign sign --yes "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build-and-push.outputs.digest }}"

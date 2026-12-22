@@ -16,7 +16,7 @@
       },
       "radius": {
         "type": "integer",
-        "description": "Number of image tiles from centre [1,15]"
+        "description": "Number of image tiles from centre [1,5]"
       },
       "mapTypeId": {
         "type": "string",
