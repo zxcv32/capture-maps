@@ -1,0 +1,5 @@
+# GitHub Pages serves README.md at https://maps.zxcv32.com
+title: Capture Maps
+description: Stitch many map tiles into one high-resolution image
+theme: jekyll-theme-primer
+exclude: [AGENTS.md, CLAUDE.md, MODELS.md, Dockerfile, go.mod, go.sum, api, cmd, configs, deploy, examples, internal, pkg, test, ui, docs/assets/response.png]
