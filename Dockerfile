@@ -6,26 +6,24 @@ COPY ui/ ./
 RUN npm run build
 
 FROM golang:1.27-alpine AS build
-WORKDIR /app/
-COPY go.mod .
-COPY go.sum .
+WORKDIR /app
+COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd/ cmd
 COPY internal/ internal
 COPY pkg/ pkg
-RUN CGO_ENABLED=0 GOOS=linux go build -installsuffix cgo -tags=nomsgpack -a -o bin/capturemapsapi cmd/capturemapsapi/main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/capturemapsapi ./cmd/capturemapsapi
+COPY configs/config.toml.template /out/configs/config.toml
+COPY --from=ui /ui/build /out/ui
 
-FROM alpine:3.25
-# Base image tags lag behind package fixes, so install the latest ones at build time.
-RUN apk upgrade --no-cache
-LABEL NAME="capture-maps-api"
-RUN adduser -D -u 10001 app
+# No OS in the final image: only the static binary, its files and CA certificates.
+FROM scratch
+LABEL NAME="capture-maps"
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+# Tiles are written to the working directory, so the app user must own it.
+COPY --from=build --chown=10001:10001 /out /app
 WORKDIR /app
-EXPOSE 8090
-COPY configs/config.toml.template configs/config.toml
-COPY --from=build /app/bin/capturemapsapi ./
-COPY --from=ui /ui/build ui
+USER 10001:10001
 ENV UI_DIR=/app/ui
-RUN chown -R app:app /app
-USER app
+EXPOSE 8090
 CMD ["./capturemapsapi"]

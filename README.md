@@ -45,6 +45,17 @@ reverse proxy with authentication in front, and have it append to `X-Forwarded-F
 Every night it verifies the image signature, installs the new version, and returns to the previous
 one if the new one isn't healthy. Settings are read from `/opt/capture-maps/.env`.
 
+## Frontend UI
+
+![Capture Maps UI](docs/assets/ui.png)
+
+```bash
+cd ui
+cp .env.template .env   # set the browser key; the API host defaults to a local backend
+npm ci
+npm start
+```
+
 ## Sample request
 
 ```http request

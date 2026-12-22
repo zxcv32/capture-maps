@@ -14,7 +14,7 @@ Capture Maps stitches many Google Maps Static API tiles into one high-resolution
 It is a monorepo:
 
 - **Backend (repo root)**: Go HTTP API, module `github.com/zxcv32/capture-maps`.
-- **Frontend (`ui/`)**: React 18 (Create React App) using `@react-google-maps/api` and react-bootstrap.
+- **Frontend (`ui/`)**: React 19 (Vite, Vitest) using `@react-google-maps/api` and react-bootstrap.
 
 ## Layout
 
@@ -29,8 +29,8 @@ It is a monorepo:
 | `api/request-schema.json` | JSON Schema for the `/print` request body |
 | `configs/config.toml.template` | Config template; copy to `configs/config.toml` (gitignored) |
 | `deploy/` | Docker Compose files for dev and prod; `auto-update/` has the nightly host updater |
-| `ui/src/App.js` | Form and the call to `${REACT_APP_API_HOST}/print` |
-| `ui/src/component/Map.js` | Google Map picker (center, zoom, map type) |
+| `ui/src/App.jsx` | Form and the call to `${REACT_APP_API_HOST}/print` |
+| `ui/src/component/Map.jsx` | Google Map picker (center, zoom, map type) |
 
 ## Commands
 
@@ -90,7 +90,6 @@ the README, and the UI together.
   Change them together.
 - Behind a reverse proxy, `TRUSTED_PROXIES` must cover the proxy's address. Otherwise all clients
   share one rate limit.
-- The `radius` range in `api/request-schema.json` ([1,15]) is out of date; the code caps it at 5.
 - The limiter map in `ratelimit.go` never evicts entries (see the comment there).
 
 ## Commits

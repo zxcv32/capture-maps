@@ -115,21 +115,11 @@ function App() {
                 <div className={"align-items-baseline"}
                      style={{height: `500px`}}>
                   <a target="_blank"
-                     href="https://github.com/zxcV32/capture-maps-ui"
-                     rel="noreferrer"> <Badge
-                      bg="light" text="dark"><img alt="GitHub"
-                                                  src="https://github.githubassets.com/images/modules/logos_page/Octocat.png"
-                                                  height={"32px"}/> Capture Maps
-                    UI</Badge></a>
-                  <br/>
-                  <br/>
-                  <a target="_blank"
-                     href="https://github.com/zxcV32/capture-maps-api"
+                     href="https://github.com/zxcv32/capture-maps"
                      rel="noreferrer"><Badge
                       bg="light" text="dark"><img alt="GitHub"
                                                   src="https://github.githubassets.com/images/modules/logos_page/Octocat.png"
-                                                  height={"32px"}/> Capture Maps
-                    API</Badge></a>
+                                                  height={"32px"}/> Capture Maps</Badge></a>
                 </div>
               </Col>
             </Row>
